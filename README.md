@@ -317,7 +317,7 @@ wrangler deploy
 curl -I -H "Range: bytes=0-1023" https://video-proxy.<子域>.workers.dev/video/demo-01.webm
 
 # 4. 把 Worker 域名写进页面
-#    index.html 第 1502 行：const API_BASE = 'https://video-proxy.<子域>.workers.dev';
+#    index.html 第 1501 行：const API_BASE = 'https://video-proxy.<子域>.workers.dev';
 #    想先试用不写死，也可以在网址后面加 ?api=https://video-proxy.<子域>.workers.dev
 
 # 5. 部署页面（Worker 文件不参与 Pages 托管，但留在仓库里无妨）

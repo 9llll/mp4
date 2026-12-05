@@ -869,10 +869,9 @@ html[data-theme="dark"] .sc-btn:hover{background:rgba(255,255,255,.07)}
     <div class="side-head">
       <h1 class="side-title">私人云盘</h1>
       <div class="side-space">
-        <span>空间：<b id="spaceUsed">—</b> / <b id="spaceTotal">1 GB</b></span>
+        <span>空间：<b id="spaceUsed">—</b> / <b id="spaceTotal">∞</b></span>
         <span id="spacePct">—</span>
       </div>
-      <div class="space-track"><div class="space-fill" id="spaceBar" style="width:0%"></div></div>
       <button class="btn-upload" id="btnUpload">
         <svg class="i" style="width:14px;height:14px"><use href="#i-upload"/></svg>上传音乐
       </button>
@@ -1039,7 +1038,7 @@ html[data-theme="dark"] .sc-btn:hover{background:rgba(255,255,255,.07)}
 var AUDIO_BASE = (new URLSearchParams(location.search).get('base') || '').replace(/\/+$/, '');
 var DATA_URL = './music.json';
 var REPO_UPLOAD = 'https://github.com/9llll/mp4/upload/main/music';
-var SPACE_TOTAL = 1024 * 1024 * 1024; // 1 GiB，仅作容量条参照
+/* 容量不设上限：文件都在 GitHub 仓库里，能放多少取决于仓库，不是页面能算的 */
 
 var K = { fav:'mu.fav', vol:'mu.vol', mode:'mu.mode', last:'mu.last', pos:'mu.pos.', theme:'mu.theme' };
 var MODES = ['order','single','shuffle'];
@@ -1234,11 +1233,9 @@ function renderNav(){
 
   // 容量条（真实统计文件字节数）
   var used = tracks.reduce(function(a,t){ return a + (t.size||0); }, 0);
-  var pct = Math.min(100, used / SPACE_TOTAL * 100);
   $('#spaceUsed').textContent = fmtSize(used);
-  $('#spaceTotal').textContent = Math.round(SPACE_TOTAL/1073741824*10)/10 + ' GB';
-  $('#spacePct').textContent = (used ? (pct < 1 ? '<1' : Math.round(pct)) : 0) + '%';
-  $('#spaceBar').style.width = Math.max(pct, used ? 1.5 : 0) + '%';
+  $('#spaceTotal').textContent = '∞';
+  $('#spacePct').textContent = '不限';
 }
 
 /* ============ 渲染：面包屑 ============ */

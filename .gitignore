@@ -7,3 +7,8 @@ _shot-*.png
 shot-*.png
 _*.cjs
 _*.mjs
+_frame.jpg
+_e2e*
+_probe*
+_p.cjs
+_f.cjs

@@ -1,6 +1,6 @@
 {
   "site": "笑一笑视频库",
-  "updated": "2026-12-05T02:13:16.118Z",
+  "updated": "2026-12-05T02:13:54.063Z",
   "categories": [
     {
       "key": "搞笑日常",
@@ -11,7 +11,7 @@
           "title": "第一条视频",
           "path": "video/搞笑日常/第一条视频.mp4",
           "cover": "./assets/cover-1.svg",
-          "duration": 0,
+          "duration": 4.6,
           "size": 2781411
         },
         {
@@ -19,7 +19,7 @@
           "title": "示例片段-01",
           "path": "video/搞笑日常/示例片段-01.webm",
           "cover": "./assets/cover-2.svg",
-          "duration": 0,
+          "duration": 19.98,
           "size": 1234950
         },
         {
@@ -27,7 +27,7 @@
           "title": "示例片段-02",
           "path": "video/搞笑日常/示例片段-02.webm",
           "cover": "./assets/cover-3.svg",
-          "duration": 0,
+          "duration": 7.99,
           "size": 493587
         },
         {
@@ -35,7 +35,7 @@
           "title": "示例片段-03",
           "path": "video/搞笑日常/示例片段-03.webm",
           "cover": "./assets/cover-4.svg",
-          "duration": 0,
+          "duration": 15.02,
           "size": 926021
         },
         {
@@ -43,7 +43,7 @@
           "title": "微信视频-01",
           "path": "video/搞笑日常/微信视频-01.mp4",
           "cover": "./assets/cover-1.svg",
-          "duration": 0,
+          "duration": 8.08,
           "size": 1747043
         }
       ]

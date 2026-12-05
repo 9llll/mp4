@@ -1,6 +1,6 @@
 {
   "site": "私人音乐云盘",
-  "updated": "2026-12-05T03:36:07.647Z",
+  "updated": "2026-12-05T03:37:30.005Z",
   "tracks": [
     {
       "id": "示例歌手-示例曲目-01",
@@ -9,7 +9,7 @@
       "album": "示例专辑",
       "path": "music/示例歌手/示例专辑/示例曲目-01.wav",
       "cover": "",
-      "duration": 0,
+      "duration": 12,
       "size": 529244
     },
     {
@@ -19,7 +19,7 @@
       "album": "示例专辑",
       "path": "music/示例歌手/示例专辑/示例曲目-02.wav",
       "cover": "",
-      "duration": 0,
+      "duration": 9,
       "size": 396944
     },
     {
@@ -29,7 +29,7 @@
       "album": "未分类专辑",
       "path": "music/示例歌手 - 示例单曲.wav",
       "cover": "",
-      "duration": 0,
+      "duration": 15,
       "size": 661544
     }
   ]

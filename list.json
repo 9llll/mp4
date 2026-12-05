@@ -1,11 +1,19 @@
 {
   "site": "笑一笑视频库",
-  "updated": "2026-12-01T12:00:00+08:00",
+  "updated": "2026-12-05T10:10:00+08:00",
   "categories": [
     {
       "key": "funny",
       "name": "搞笑日常",
       "videos": [
+        {
+          "id": "funny-006",
+          "title": "新视频 01（在这里改标题）",
+          "path": "video/001.mp4",
+          "cover": "./assets/cover-2.svg",
+          "duration": 4.6,
+          "size": 2781411
+        },
         {
           "id": "funny-001",
           "title": "第一次用这个滤镜，我妈以为我换了个儿子",

@@ -8,7 +8,7 @@ workers_dev = true
 [vars]
 # GitHub 仓库定位（必填）——按你的 GitHub 账号预填，仓库名不一致时只改 GH_REPO 这一行
 GH_OWNER = "9llll"
-GH_REPO = "video-stream"
+GH_REPO = "mp4"
 GH_BRANCH = "main"
 
 # CORS：允许的前端来源，逗号分隔；"*" = 不限

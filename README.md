@@ -323,3 +323,29 @@ curl -I -H "Range: bytes=0-1023" https://video-proxy.<子域>.workers.dev/video/
 # 5. 部署页面（Worker 文件不参与 Pages 托管，但留在仓库里无妨）
 wrangler pages deploy . --project-name=xiaoyixiao
 ```
+
+---
+
+## 9. 当前采用的形态：raw 直连（不用 Worker）
+
+实测 `raw.githubusercontent.com` 对**公开仓库**原生返回 `206 Partial Content` + `Content-Range` + `Accept-Ranges: bytes` + `Access-Control-Allow-Origin: *`，也就是说 Range 拖拽与跨域都不需要 Worker 中转。
+
+```
+$ curl -I -H "Range: bytes=0-1023" https://raw.githubusercontent.com/9llll/mp4/main/video/demo-01.webm
+HTTP/1.1 206 Partial Content
+Content-Range: bytes 0-1023/1234950
+Accept-Ranges: bytes
+Access-Control-Allow-Origin: *
+```
+
+所以页面里只要一行：
+
+```js
+const API_BASE = 'https://raw.githubusercontent.com/9llll/mp4/main';
+// 视频地址自动拼成 API_BASE + '/video/xxx.webm'
+// list.json 仍从站点自身读取（Pages 同域），不依赖 API
+```
+
+`worker.js` / `wrangler.toml` 保留在仓库里，作为「要用自有域名、要边缘缓存策略、要防盗链」时的可选升级路径——换 `API_BASE` 一行即可切换，也可以用 `?api=https://...workers.dev` 临时试。
+
+**代价**：raw 有速率限制（单 IP 约每小时数千请求），且不带自定义缓存头。个人站点足够；流量大了再切 Worker 或 R2。

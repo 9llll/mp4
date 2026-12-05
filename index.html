@@ -1497,8 +1497,10 @@ svg.i{
   /* ==========================================================================
      0. 配置
      ========================================================================== */
-  // Worker 域名：部署后填这里（例如 'https://video.your.workers.dev'），也可用 ?api=xxx 覆盖
-  const API_BASE = '';
+  // 视频源根路径：GitHub raw（原生支持 Range 206 + CORS，无需 Worker 中转）
+  // 换成自己的 Worker / R2 域名也可以，例如 'https://video-proxy.xxx.workers.dev'
+  // 也可用 ?api=xxx 临时覆盖，便于切换前先试
+  const API_BASE = 'https://raw.githubusercontent.com/9llll/mp4/main';
 
   const K = {
     fav:    'vh.fav',

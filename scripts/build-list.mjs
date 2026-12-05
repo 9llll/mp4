@@ -41,16 +41,29 @@ function relPosix(abs) {
   return path.relative(ROOT, abs).split(path.sep).join('/');
 }
 
-function ffprobeDuration(abs) {
+const HAS_FFPROBE = spawnSync('ffprobe', ['-version'], { encoding: 'utf8' }).status === 0;
+if (!HAS_FFPROBE) console.warn('note  本机没有 ffprobe，时长一律写 0（Actions 上会自动读取真实时长）');
+
+function probe(abs) {
+  if (!HAS_FFPROBE) return { duration: 0, codec: '', w: 0, h: 0 };
   const r = spawnSync('ffprobe', [
     '-v', 'error',
+    '-select_streams', 'v:0',
+    '-show_entries', 'stream=codec_name,width,height',
     '-show_entries', 'format=duration',
-    '-of', 'default=nw=1:nk=1',
+    '-of', 'json',
     abs
   ], { encoding: 'utf8' });
-  if (r.status !== 0 || !r.stdout) return 0;
-  const d = parseFloat(String(r.stdout).trim());
-  return Number.isFinite(d) ? Math.round(d * 100) / 100 : 0;
+  let j = {};
+  try { j = JSON.parse(String(r.stdout || '{}')); } catch (e) { j = {}; }
+  const st = (j.streams && j.streams[0]) || {};
+  const dur = parseFloat(j.format && j.format.duration);
+  return {
+    duration: Number.isFinite(dur) ? Math.round(dur * 100) / 100 : 0,
+    codec: st.codec_name || '',
+    w: st.width || 0,
+    h: st.height || 0
+  };
 }
 
 function gitTime(rel) {
@@ -78,7 +91,14 @@ for (const c of old.categories || []) {
   for (const v of c.videos || []) oldByPath.set(v.path, v);
 }
 
-const files = walk(VIDEO_DIR).filter(f => EXT.has(path.extname(f).toLowerCase()));
+const files = walk(VIDEO_DIR).filter(f => EXT.has(path.extname(f).toLowerCase())).filter(f => {
+  const size = fs.statSync(f).size;
+  if (size < 1024) {
+    console.warn(`skip  ${relPosix(f)}  (${size} B) — 疑似空文件/占位文件，请在 GitHub 上上传真实视频`);
+    return false;
+  }
+  return true;
+});
 const usedIds = new Set();
 const groups = new Map();
 
@@ -102,12 +122,18 @@ files.forEach((abs, i) => {
   if (usedIds.has(id)) id = id + '-' + (i + 1);
   usedIds.add(id);
 
+  const meta = probe(abs);
+  if (HAS_FFPROBE && meta.codec && !/^(h264|vp8|vp9|av1)$/.test(meta.codec)) {
+    console.warn(`warn  ${rel}  codec=${meta.codec} — 部分浏览器（Chrome/安卓）可能播不了，建议导出为 H.264`);
+  }
+  if (HAS_FFPROBE && !meta.duration) console.warn(`warn  ${rel}  ffprobe 读不到时长，文件可能损坏或不是视频`);
+
   const entry = {
     id,
     title,
     path: rel,
     cover: prev && prev.cover ? prev.cover : (coverFile ? './' + relPosix(coverFile) : FALLBACK_COVERS[i % FALLBACK_COVERS.length]),
-    duration: ffprobeDuration(abs),
+    duration: meta.duration,
     size: fs.statSync(abs).size
   };
 

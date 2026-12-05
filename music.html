@@ -347,11 +347,22 @@ html[data-theme="dark"] .ac-title .edit:hover{background:rgba(255,255,255,.07)}
   position:relative;
 }
 .cb svg{width:10px;height:10px;stroke:#fff;stroke-width:2.6;fill:none;opacity:0;transition:opacity .1s}
-[aria-checked="true"] .cb,[data-checked="1"] .cb{background:var(--brand);border-color:var(--brand)}
-[aria-checked="true"] .cb svg,[data-checked="1"] .cb svg{opacity:1}
+/* 两种形态都要覆盖：勾在祖先上（表头全选），以及勾在 .cb 自己身上（行内） */
+[aria-checked="true"] .cb,
+.cb[aria-checked="true"],
+[data-checked="1"] .cb,
+.cb[data-checked="1"]{background:var(--brand);border-color:var(--brand)}
+[aria-checked="true"] .cb svg,
+.cb[aria-checked="true"] svg,
+[data-checked="1"] .cb svg,
+.cb[data-checked="1"] svg{opacity:1}
+[aria-checked="mixed"] .cb,
 .cb--indet .cb{background:var(--brand);border-color:var(--brand)}
+[aria-checked="mixed"] .cb svg,
 .cb--indet .cb svg{opacity:0}
+[aria-checked="mixed"] .cb::after,
 .cb--indet .cb::after{content:"";width:8px;height:1.8px;background:#fff;border-radius:1px;position:absolute}
+.c-chk{display:flex;align-items:center;justify-content:center}
 
 /* 表格 */
 .table{

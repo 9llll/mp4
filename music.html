@@ -333,6 +333,11 @@ html[data-theme="dark"] .ac-title .edit:hover{background:rgba(255,255,255,.07)}
 .tb-chk:hover{background:var(--panel)}
 .tb-sep{width:1px;height:14px;background:var(--line-strong);margin:0 4px}
 .tb-right{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-3)}
+.sync-info{color:var(--ink-4);font-size:11.5px;white-space:nowrap}
+.sync-btn{gap:5px}
+.sync-btn.is-busy .i{animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tb-btn.is-busy{pointer-events:none;opacity:.6}
 
 /* 复选框 */
 .cb{
@@ -823,6 +828,7 @@ html[data-theme="dark"] .sc-btn:hover{background:rgba(255,255,255,.07)}
   <symbol id="i-hdd" viewBox="0 0 24 24"><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M5.5 13 7 5h10l1.5 8"/><circle cx="7.5" cy="16.5" r="1"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
   <symbol id="i-queue" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path d="M20.5 4v6h-6"/></symbol>
   <symbol id="i-github" viewBox="0 0 24 24"><path d="M9 19c-4 1.5-4-2.5-6-3m12 5v-3.9a3.4 3.4 0 0 0-1-2.6c3-.3 6-1.5 6-6.6a5 5 0 0 0-1.4-3.5 4.6 4.6 0 0 0-.1-3.5s-1.1-.3-3.5 1.3a12.4 12.4 0 0 0-6.5 0C5.1 1.6 4 1.9 4 1.9a4.6 4.6 0 0 0-.1 3.5A5 5 0 0 0 2.5 8.9c0 5 3 6.3 6 6.6a3.4 3.4 0 0 0-1 2.6V21"/></symbol>
 </svg>
 
@@ -842,7 +848,7 @@ html[data-theme="dark"] .sc-btn:hover{background:rgba(255,255,255,.07)}
     <div class="top-right">
       <button class="top-btn" id="btnTheme" aria-label="切换主题"><svg class="i"><use id="themeIcon" href="#i-moon"/></svg></button>
       <button class="top-btn" id="btnUploadTop" aria-label="上传音乐"><svg class="i"><use href="#i-upload"/></svg></button>
-      <button class="top-btn" id="btnGithub" aria-label="打开 GitHub 仓库"><svg class="i"><use href="#i-github"/></svg></button>
+      <button class="top-btn" id="btnReload" aria-label="刷新曲库" title="刷新曲库"><svg class="i"><use href="#i-refresh"/></svg></button>
       <span class="top-avatar" aria-hidden="true">M</span>
     </div>
   </header>
@@ -893,6 +899,10 @@ html[data-theme="dark"] .sc-btn:hover{background:rgba(255,255,255,.07)}
         <button class="tb-btn" id="btnEditMeta"><svg class="i"><use href="#i-music"/></svg>编辑作品信息</button>
         <div class="tb-right">
           <span id="selInfo"></span>
+          <span class="sync-info" id="syncInfo" title="曲库清单上次刷新的时间"></span>
+          <button class="tb-btn sync-btn" id="btnReload2" title="重新拉取曲库清单">
+            <svg class="i"><use href="#i-refresh"/></svg>刷新曲库
+          </button>
         </div>
       </div>
 
@@ -1091,14 +1101,69 @@ var state = {
 var au = $('#au');
 
 /* ============ 数据 ============ */
-function load(){
-  fetch(DATA_URL, { cache:'no-cache' })
+/* 清单每次都回源：_headers 已把 /music.json 设为 no-cache，
+   这里再叠一层 no-store + 时间戳，确保刚上传的歌能立刻出现。 */
+var loadedAt = 0, lastCount = -1, booted = false, loading = false;
+
+function setBusy(on){
+  ['#btnReload','#btnReload2'].forEach(function(sel){
+    var b = $(sel);
+    if (b) b.classList.toggle('is-busy', !!on);
+  });
+}
+
+function paintSync(){
+  var el = $('#syncInfo');
+  if (!el) return;
+  if (!loadedAt){ el.textContent = ''; return; }
+  var sec = Math.max(0, Math.round((Date.now() - loadedAt)/1000));
+  var t = sec < 15 ? '刚刚' : sec < 60 ? sec + ' 秒前' : Math.floor(sec/60) + ' 分钟前';
+  el.textContent = '曲库更新于 ' + t;
+}
+
+function load(force){
+  if (loading) return;
+  loading = true;
+  setBusy(true);
+  var url = DATA_URL + (force ? ('?t=' + Date.now()) : '');
+  fetch(url, { cache:'no-store' })
     .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
-    .then(function(j){ tracks = (j.tracks||[]).slice(); boot(); })
+    .then(function(j){
+      var list = (j.tracks || []);
+      var changed = lastCount >= 0 && list.length !== lastCount;
+      tracks = list.slice();
+      lastCount = tracks.length;
+      loadedAt = Date.now();
+
+      if (!booted){ booted = true; boot(); }
+      else { refreshInPlace(); }
+
+      if (changed) toast('曲库已更新，共 ' + tracks.length + ' 首');
+      paintSync();
+    })
     .catch(function(e){
-      $('#viewBody').innerHTML = '<div class="empty"><h3>曲库还没加载出来</h3><p>确认 <code>music.json</code> 存在，或稍后刷新重试</p></div>';
+      var el = $('#syncInfo');
+      if (el) el.textContent = '刷新失败';
+      if (!booted){
+        $('#viewBody').innerHTML = '<div class="empty"><h3>曲库还没加载出来</h3><p>没能取到 <code>music.json</code>。<br>确认文件存在、网络正常，然后点上面的「刷新曲库」重试。</p></div>';
+      } else {
+        toast('刷新失败，请稍后再试');
+      }
       console.warn(e);
-    });
+    })
+    .then(function(){ loading = false; setBusy(false); });
+}
+
+/* 重新拉清单后原地刷新，不打断正在播的歌 */
+function refreshInPlace(){
+  var curId = cur() ? cur().id : null;
+  var alive = state.queue.filter(function(id){ return !!byId(id); });
+  var newIdx = curId ? alive.indexOf(curId) : -1;
+  state.queue = alive;
+  state.idx = newIdx;
+  state.sel.clear();
+  render();
+  if (cur()) updateNow(cur());
 }
 
 function filtered(){
@@ -1298,7 +1363,7 @@ function renderSongs(list){
 function emptyHtml(){
   if (state.query) return '<div class="empty"><h3>没找到相关歌曲</h3><p>换个关键词试试，或者清空搜索框。</p></div>';
   if (state.view === 'fav') return '<div class="empty"><h3>还没有收藏</h3><p>把鼠标移到任意歌曲行，点右侧的 ♡ 就能收藏，之后在这里快速找到。</p></div>';
-  return '<div class="empty"><h3>曲库是空的</h3><p>把 MP3 放进仓库的 <code>music/歌手/专辑/歌名.mp3</code>，推送后自动出现在这里。<br>也可以直接放 <code>music/歌手 - 歌名.mp3</code>。</p></div>';
+  return '<div class="empty"><h3>曲库是空的</h3><p>把 MP3 放进仓库的 <code>music/歌手/专辑/歌名.mp3</code>，推送后自动出现在这里。<br>也可以直接放 <code>music/歌手 - 歌名.mp3</code>。<br><br>刚上传完的话，GitHub Actions 需要 20–40 秒重建清单，稍等再点上面的「刷新曲库」。</p></div>';
 }
 
 /* ============ 网格视图数据 ============ */
@@ -1808,6 +1873,25 @@ function openUpload(){
 $('#btnUpload').addEventListener('click', openUpload);
 $('#btnUploadTop').addEventListener('click', openUpload);
 
+/* 手动刷新曲库（顶栏图标 + 工具栏按钮） */
+['#btnReload','#btnReload2'].forEach(function(sel){
+  var b = $(sel);
+  if (b) b.addEventListener('click', function(){ load(true); });
+});
+
+/* 切回页面时自动重拉：上传完切回浏览器就能看到新歌 */
+var lastAuto = 0;
+document.addEventListener('visibilitychange', function(){
+  if (document.visibilityState !== 'visible') return;
+  var now = Date.now();
+  if (now - loadedAt < 15000 || now - lastAuto < 15000) return;
+  lastAuto = now;
+  load(true);
+});
+
+/* 同步状态文案每 15 秒走一次 */
+setInterval(paintSync, 15000);
+
 /* ============ 键盘 ============ */
 document.addEventListener('keydown', function(e){
   if (e.key === 'Escape'){
@@ -1866,7 +1950,7 @@ function boot(){
   render();
 }
 
-load();
+load(true);
 })();
 </script>
 </body>

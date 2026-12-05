@@ -1,5 +1,5 @@
 # Cloudflare Pages 响应头
-# html 不缓存，list.json 短缓存 60s，静态资源长缓存
+# html 与清单不缓存（每次回源验证），媒体资源长缓存
 
 /*
   X-Content-Type-Options: nosniff
@@ -16,7 +16,7 @@
   Content-Type: text/html; charset=utf-8
 
 /list.json
-  Cache-Control: public, max-age=60
+  Cache-Control: no-cache
   Content-Type: application/json; charset=utf-8
 
 /assets/*
@@ -45,7 +45,7 @@
   Content-Type: text/html; charset=utf-8
 
 /music.json
-  Cache-Control: public, max-age=60
+  Cache-Control: no-cache
   Content-Type: application/json; charset=utf-8
 
 /music/*

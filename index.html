@@ -1950,7 +1950,9 @@ svg.i{
     setLoadingSkeleton(true);
 
     var attemptUrl = ['./list.json'];
-    fetch(attemptUrl[0], { cache: 'no-cache' })
+    // 清单不缓存：Actions 重建后立即生效，_headers 里 /list.json 也已设 no-cache
+    var bust = '?t=' + Date.now();
+    fetch(attemptUrl[0] + bust, { cache: 'no-store' })
       .then(function (r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
         return r.json();
@@ -1958,7 +1960,7 @@ svg.i{
       .then(function (json) { onData(json); })
       .catch(function (e1) {
         if (!apiBase) { onDataFail(e1); return; }
-        fetch(apiBase + '/__list', { cache: 'no-cache' })
+        fetch(apiBase + '/__list' + bust, { cache: 'no-store' })
           .then(function (r) {
             if (!r.ok) throw new Error('HTTP ' + r.status);
             return r.json();

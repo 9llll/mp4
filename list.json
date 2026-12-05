@@ -1,21 +1,7 @@
 {
   "site": "笑一笑视频库",
-  "updated": "2026-12-05T03:00:11.664Z",
+  "updated": "2026-12-05T03:07:25.572Z",
   "categories": [
-    {
-      "key": "测试分类",
-      "name": "测试分类",
-      "videos": [
-        {
-          "id": "1",
-          "title": "1",
-          "path": "video/测试分类/1.mp4",
-          "cover": "./assets/cover-2.svg",
-          "duration": 0,
-          "size": 1
-        }
-      ]
-    },
     {
       "key": "搞笑日常",
       "name": "搞笑日常",

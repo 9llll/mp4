@@ -39,3 +39,15 @@
   Cache-Control: public, max-age=31536000, immutable
   Accept-Ranges: bytes
   Content-Type: video/webm
+
+/music.html
+  Cache-Control: no-cache, must-revalidate
+  Content-Type: text/html; charset=utf-8
+
+/music.json
+  Cache-Control: public, max-age=60
+  Content-Type: application/json; charset=utf-8
+
+/music/*
+  Cache-Control: public, max-age=31536000, immutable
+  Accept-Ranges: bytes

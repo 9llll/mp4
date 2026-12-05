@@ -495,10 +495,16 @@ function fmt(t){
   var m = Math.floor(t/60), s = t%60;
   return m + ':' + (s<10?'0':'') + s;
 }
+function encPath(p){
+  // 逐段编码：保留 / 分隔符，中文与空格转成 %XX，已编码的 % 不重复编码
+  return String(p).split('/').map(function(s){
+    return encodeURIComponent(s).replace(/%25([0-9A-Fa-f]{2})/g, '%$1');
+  }).join('/');
+}
 function mediaUrl(p){
   if (!p) return '';
   if (/^https?:\/\//i.test(p)) return p;
-  var rel = String(p).replace(/^\.?\//,'');
+  var rel = encPath(String(p).replace(/^\.?\//,''));
   return AUDIO_BASE ? (AUDIO_BASE + '/' + rel) : ('./' + rel);
 }
 function grad(seed){

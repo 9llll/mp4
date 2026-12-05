@@ -1145,7 +1145,11 @@ function load(force){
       var el = $('#syncInfo');
       if (el) el.textContent = '刷新失败';
       if (!booted){
-        $('#viewBody').innerHTML = '<div class="empty"><h3>曲库还没加载出来</h3><p>没能取到 <code>music.json</code>。<br>确认文件存在、网络正常，然后点上面的「刷新曲库」重试。</p></div>';
+        var isFile = location.protocol === 'file:';
+        var tip = isFile
+          ? '<h3>本地双击打开读不到曲库</h3><p>用 <code>file://</code> 打开时，浏览器出于安全限制会禁止页面读取同目录的 <code>music.json</code>。<br><br>两个办法：<br>① 直接用 Pages 地址访问；<br>② 在项目目录下起个本地服务：<br><code>python -m http.server 8000</code><br>然后打开 <code>http://localhost:8000/music.html</code>。</p>'
+          : '<h3>曲库还没加载出来</h3><p>没能取到 <code>music.json</code>。<br>确认文件存在、网络正常，然后点上面的「刷新曲库」重试。</p>';
+        $('#viewBody').innerHTML = '<div class="empty">' + tip + '</div>';
       } else {
         toast('刷新失败，请稍后再试');
       }

@@ -161,3 +161,93 @@ fs.writeFileSync(LIST_PATH, JSON.stringify(out, null, 2) + '\n', 'utf8');
 const total = categories.reduce((n, c) => n + c.videos.length, 0);
 console.log(`list.json 已生成：${categories.length} 个分类 / ${total} 条视频`);
 categories.forEach(c => console.log(`  - ${c.name} (${c.key}): ${c.videos.length}`));
+
+/* ------------------------------------------------------------------ *
+ * 音乐库：music/ → music.json
+ *   music/<歌手>/<专辑>/<歌名>.mp3
+ *   music/<歌手 - 歌名>.mp3
+ *   music/cover.jpg | <专辑>.jpg → 专辑/单曲封面
+ * ------------------------------------------------------------------ */
+
+const MUSIC_DIR = path.join(ROOT, 'music');
+const MUSIC_PATH = path.join(ROOT, 'music.json');
+const AUDIO_EXT = new Set(['.mp3', '.m4a', '.aac', '.flac', '.wav', '.ogg', '.opus']);
+
+function splitArtist(base) {
+  const m = base.match(/^(.+?)\s*[-－—–]\s*(.+)$/);
+  return m ? { artist: m[1].trim(), title: m[2].trim() } : { artist: '', title: base };
+}
+
+function pickCover(abs, album) {
+  const dir = path.dirname(abs);
+  const base = path.basename(abs, path.extname(abs));
+  const names = [
+    base + '.jpg', base + '.jpeg', base + '.png', base + '.webp',
+    'cover.jpg', 'cover.jpeg', 'cover.png', 'cover.webp',
+    'folder.jpg', 'folder.png'
+  ];
+  if (album) names.push(album + '.jpg', album + '.png', album + '.webp');
+  for (const n of names) {
+    const p = path.join(dir, n);
+    if (fs.existsSync(p)) return p;
+  }
+  return null;
+}
+
+if (fs.existsSync(MUSIC_DIR)) {
+  const prevMusic = fs.existsSync(MUSIC_PATH) ? JSON.parse(fs.readFileSync(MUSIC_PATH, 'utf8')) : { tracks: [] };
+  const prevTrack = new Map((prevMusic.tracks || []).map(t => [t.path, t]));
+  const used = new Set();
+
+  const tracks = walk(MUSIC_DIR)
+    .filter(f => AUDIO_EXT.has(path.extname(f).toLowerCase()))
+    .filter(f => {
+      const size = fs.statSync(f).size;
+      if (size < 1024) { console.warn(`skip  ${relPosix(f)}  (${size} B) — 空文件`); return false; }
+      return true;
+    })
+    .map((abs, i) => {
+      const rel = relPosix(abs);
+      const parts = rel.split('/');                       // music/<artist?>/<album?>/<name>
+      const seg = parts.slice(1, -1);                      // 去掉 music 与文件名
+      const base = path.basename(abs, path.extname(abs));
+      // 有歌手目录时：目录即歌手、文件名为歌名（不再按 " - " 拆，避免「曲目-01」被误拆）
+      // 只在 music/ 根目录下的 "歌手 - 歌名.mp3" 才拆
+      const parsed = seg.length === 0 ? splitArtist(base) : { artist: '', title: base };
+      const artist = seg[0] || parsed.artist || '未知歌手';
+      const album = seg.length > 1 ? seg[1] : '未分类专辑';
+      const title = seg.length === 0 ? parsed.title : base;
+
+      const prev = prevTrack.get(rel);
+      let id = prev && prev.id ? prev.id : slug(artist + '-' + title);
+      if (used.has(id)) id = id + '-' + (i + 1);
+      used.add(id);
+
+      const cover = pickCover(abs, album);
+      const meta = probe(abs);
+      if (HAS_FFPROBE && !meta.duration) console.warn(`warn  ${rel}  读不到时长，可能不是音频`);
+
+      return {
+        id,
+        title,
+        artist: prev && prev.artist ? prev.artist : artist,
+        album: prev && prev.album ? prev.album : album,
+        path: rel,
+        cover: prev && prev.cover ? prev.cover : (cover ? './' + relPosix(cover) : ''),
+        duration: meta.duration,
+        size: fs.statSync(abs).size
+      };
+    })
+    .sort((a, b) => (a.artist + a.album + a.title).localeCompare(b.artist + b.album + b.title, 'zh'));
+
+  fs.writeFileSync(MUSIC_PATH, JSON.stringify({
+    site: prevMusic.site || '私人音乐云盘',
+    updated: new Date().toISOString(),
+    tracks
+  }, null, 2) + '\n', 'utf8');
+
+  const albums = new Set(tracks.map(t => t.artist + '/' + t.album)).size;
+  console.log(`music.json 已生成：${tracks.length} 首 / ${new Set(tracks.map(t => t.artist)).size} 位歌手 / ${albums} 张专辑`);
+} else {
+  console.log('music/ 目录不存在，跳过 music.json');
+}

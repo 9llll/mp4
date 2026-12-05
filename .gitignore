@@ -15,3 +15,7 @@ _f.cjs
 _m*.png
 _cat.png
 _ok.png
+.workbuddy/
+_*.html
+_*.py
+_*.png

@@ -1,0 +1,90 @@
+{
+  "site": "笑一笑视频库",
+  "updated": "2026-12-01T12:00:00+08:00",
+  "categories": [
+    {
+      "key": "funny",
+      "name": "搞笑日常",
+      "videos": [
+        {
+          "id": "funny-001",
+          "title": "第一次用这个滤镜，我妈以为我换了个儿子",
+          "path": "video/demo-01.webm",
+          "cover": "./assets/cover-1.svg",
+          "duration": 20,
+          "size": 1234950
+        },
+        {
+          "id": "funny-002",
+          "title": "楼下大爷的广场舞步伐，比我上班打卡还准时",
+          "path": "video/demo-02.webm",
+          "cover": "./assets/cover-2.svg",
+          "duration": 8,
+          "size": 493587
+        },
+        {
+          "id": "funny-003",
+          "title": "外卖小哥的电动车后座，装得下一整个江湖",
+          "path": "video/demo-03.webm",
+          "cover": "./assets/cover-3.svg",
+          "duration": 15,
+          "size": 926021
+        },
+        {
+          "id": "funny-004",
+          "title": "猫在键盘上睡了一觉，我的周报多了一千行乱码",
+          "path": "video/demo-01.webm",
+          "cover": "./assets/cover-4.svg",
+          "duration": 20,
+          "size": 1234950
+        },
+        {
+          "id": "funny-005",
+          "title": "把闹钟放在客厅的第一天，我跑出了人生最快配速",
+          "path": "video/demo-02.webm",
+          "cover": "./assets/cover-1.svg",
+          "duration": 8,
+          "size": 493587
+        }
+      ]
+    },
+    {
+      "key": "edit",
+      "name": "影视剪辑",
+      "videos": [
+        {
+          "id": "edit-001",
+          "title": "三分钟看完一部老片，最后一帧我停了很久",
+          "path": "video/demo-03.webm",
+          "cover": "./assets/cover-2.svg",
+          "duration": 15,
+          "size": 926021
+        },
+        {
+          "id": "edit-002",
+          "title": "把四个年代的镜头剪在一起，节奏居然对上了",
+          "path": "video/demo-01.webm",
+          "cover": "./assets/cover-3.svg",
+          "duration": 20,
+          "size": 1234950
+        },
+        {
+          "id": "edit-003",
+          "title": "同一个动作，用十六种机位拍一遍是什么效果",
+          "path": "video/demo-02.webm",
+          "cover": "./assets/cover-4.svg",
+          "duration": 8,
+          "size": 493587
+        },
+        {
+          "id": "edit-004",
+          "title": "这段配乐换了三版，最后留下的那版最安静",
+          "path": "video/demo-03.webm",
+          "cover": "./assets/cover-1.svg",
+          "duration": 15,
+          "size": 926021
+        }
+      ]
+    }
+  ]
+}

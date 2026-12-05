@@ -1,0 +1,23 @@
+#:schema node_modules/wrangler/config-schema.json
+name = "video-proxy"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+workers_dev = true
+
+# 变量：本地开发用 .dev.vars 覆盖，线上用 `wrangler secret put` / `wrangler deploy` 面板配置
+[vars]
+# GitHub 仓库定位（必填）——按你的 GitHub 账号预填，仓库名不一致时只改 GH_REPO 这一行
+GH_OWNER = "9llll"
+GH_REPO = "video-stream"
+GH_BRANCH = "main"
+
+# CORS：允许的前端来源，逗号分隔；"*" = 不限
+# 上线后建议收紧成你的 Pages 域名（不要带结尾斜杠），填错会导致页面拿不到视频
+ALLOW_ORIGIN = "*"
+
+# 防盗链白名单：逗号分隔域名，空字符串 = 不限
+# 注意：填了之后空 Referer 也会被拒（403），直链分享/预览会挂，按需开启
+REFERER_ALLOW = ""
+
+# 私有仓库令牌：不要写在这里，用 `wrangler secret put GH_TOKEN`
+# GH_TOKEN = ""
